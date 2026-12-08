@@ -1,0 +1,105 @@
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #0a0a0f;
+  --pn: #12121a;
+  --pn2: #181822;
+  --ln: #2a2a3a;
+  --tx: #ecebf5;
+  --mu: #8b8aa3;
+  --ac: #c6ff3d;
+  --ac2: #ff4d8d;
+  --am: #ffb020;
+  --cy: #3de0ff;
+  --eb: #1e1e1e;
+  --eg: #858585;
+  --k1: #569cd6;
+  --k2: #c586c0;
+  --fn: #dcdcaa;
+  --st: #ce9178;
+  --nm: #b5cea8;
+  --cm: #6a9955;
+  --ty: #4ec9b0;
+  --vr: #9cdcfe;
+  --hb: rgba(38, 79, 120, 0.6);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f3ee;
+  --pn: #ffffff;
+  --pn2: #eceae2;
+  --ln: #d4d1c4;
+  --tx: #17161f;
+  --mu: #666476;
+  --ac: #4a7a00;
+  --ac2: #d0185c;
+  --am: #b86e00;
+  --cy: #0a7d96;
+  --eb: #ffffff;
+  --eg: #237893;
+  --k1: #0000ff;
+  --k2: #af00db;
+  --fn: #795e26;
+  --st: #a31515;
+  --nm: #098658;
+  --cm: #008000;
+  --ty: #267f99;
+  --vr: #001080;
+  --hb: rgba(173, 214, 255, 0.6);
+  color-scheme: light;
+}
+
+@keyframes flash {
+  0% { box-shadow: 0 0 0 0 var(--ac); }
+  40% { box-shadow: 0 0 22px 2px var(--ac); border-color: var(--ac); }
+  100% { box-shadow: none; }
+}
+
+@keyframes rin {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes rout {
+  to { transform: translateY(-120%); opacity: 0; }
+}
+
+@keyframes pop {
+  from { transform: scale(0.6); opacity: 0; }
+}
+
+@keyframes cin {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dotFlow {
+  from { left: 0; }
+  to { left: 18px; }
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.25; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes growWidth {
+  from { width: 0; }
+}

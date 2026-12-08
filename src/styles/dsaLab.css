@@ -1,0 +1,376 @@
+.dsa-lab {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+}
+
+.dsa-left {
+  flex: none;
+  min-width: 260px;
+}
+
+@media (max-width: 900px) {
+  .dsa-lab {
+    flex-direction: column;
+    overflow: auto;
+  }
+  .dsa-left {
+    width: auto !important;
+  }
+  .dsplit {
+    display: none;
+  }
+}
+
+.dsa-lab input {
+  background: var(--pn2);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font: inherit;
+}
+
+.dc-code {
+  margin: 0;
+  background: var(--eb);
+  padding: 10px;
+  border-radius: 8px;
+  font: 12px/1.55 ui-monospace, Consolas, monospace;
+  white-space: pre;
+  overflow: auto;
+  color: var(--vr);
+  max-height: 360px;
+}
+
+.dc-line {
+  display: flex;
+  gap: 8px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.dc-line:hover {
+  background: color-mix(in srgb, var(--cy) 8%, transparent);
+}
+
+.dc-line.act {
+  background: color-mix(in srgb, var(--cy) 16%, transparent);
+}
+
+.dc-ln {
+  color: var(--mu);
+  min-width: 22px;
+  text-align: right;
+  user-select: none;
+}
+
+.dsa-trace-cta {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--cy);
+  background: color-mix(in srgb, var(--cy) 6%, var(--pn2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.dsa-cx-pinned {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ln);
+  background: color-mix(in srgb, var(--pn2) 70%, var(--pn));
+}
+
+.dv-stage {
+  flex: 1;
+  min-height: 240px;
+  padding: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  overflow: auto;
+}
+
+.dv-stage svg {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+}
+
+.db {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 24px;
+  height: 100%;
+}
+
+.db i {
+  width: 80%;
+  border-radius: 6px 6px 0 0;
+  background: var(--ln);
+  transition: height 0.35s ease, background 0.25s ease;
+}
+
+.db b {
+  font: 700 13px ui-monospace, Consolas, monospace;
+}
+
+.db u {
+  text-decoration: none;
+  font-size: 10px;
+  color: var(--cy);
+  height: 15px;
+  white-space: nowrap;
+}
+
+.db.cmp i {
+  background: var(--am);
+}
+
+.db.swp i {
+  background: var(--ac2);
+}
+
+.db.ok i {
+  background: var(--ac);
+}
+
+.db.piv i {
+  background: var(--cy);
+}
+
+.db.rng i {
+  background: #6b6b8c;
+}
+
+.dq-bar {
+  padding: 4px 14px 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font: 13px ui-monospace, Consolas, monospace;
+}
+
+.dq-bar span {
+  border: 1px solid var(--am);
+  color: var(--am);
+  border-radius: 99px;
+  padding: 1px 9px;
+}
+
+.dsa-legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--mu);
+  padding: 6px 12px;
+  border-top: 1px solid var(--ln);
+}
+
+.dsa-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dsa-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.dsplit {
+  width: 8px;
+  cursor: col-resize;
+  flex: none;
+  border-radius: 4px;
+  background: var(--ln);
+  touch-action: none;
+}
+
+.dvh {
+  height: 8px;
+  cursor: row-resize;
+  flex: none;
+  background: var(--ln);
+  touch-action: none;
+}
+
+.dsplit:hover,
+.dvh:hover {
+  background: var(--ac);
+}
+
+.ckr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 8px;
+  justify-content: center;
+  width: 100%;
+}
+
+.ck {
+  min-width: 44px;
+  text-align: center;
+  border: 2px solid var(--ln);
+  border-radius: 8px;
+  padding: 3px 7px;
+  background: var(--pn2);
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.ck b {
+  font: 700 16px ui-monospace, Consolas, monospace;
+  display: block;
+}
+
+.ck u {
+  display: block;
+  text-decoration: none;
+  font-size: 10px;
+  color: var(--cy);
+  height: 13px;
+}
+
+.ck.cmp {
+  border-color: var(--am);
+  transform: translateY(-2px);
+}
+
+.ck.swp {
+  border-color: var(--ac2);
+  transform: translateY(-3px);
+}
+
+.ck.ok {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 22%, transparent);
+}
+
+.ck.rng {
+  border-color: #8888b8;
+}
+
+.ck.nul {
+  opacity: 0.5;
+}
+
+.ca {
+  color: var(--mu);
+}
+
+.gt {
+  border-collapse: collapse;
+  margin: auto;
+}
+
+.gt td {
+  border: 1px solid var(--ln);
+  width: 44px;
+  height: 40px;
+  text-align: center;
+  font: 700 15px ui-monospace, Consolas, monospace;
+  transition: background 0.25s;
+}
+
+.gt td.h {
+  color: var(--cy);
+  border: 0;
+}
+
+.gt td.cmp {
+  background: color-mix(in srgb, var(--am) 35%, transparent);
+}
+
+.gt td.swp {
+  background: color-mix(in srgb, var(--ac2) 40%, transparent);
+}
+
+.gt td.ok {
+  background: color-mix(in srgb, var(--ac) 40%, transparent);
+}
+
+.dsa-explain-box {
+  padding: 10px 14px;
+  border-top: 1px solid var(--ln);
+  background: color-mix(in srgb, var(--cy) 5%, var(--pn));
+}
+
+.dsa-step-tag {
+  display: inline-block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--cy);
+  color: var(--cy);
+  margin-right: 8px;
+}
+
+.dv-zoom-wrap {
+  flex: 1;
+  min-height: 240px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.dv-zoom-inner {
+  transition: transform 0.2s ease;
+}
+
+.dsa-fullscreen-ide {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+}
+
+.dsa-fs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .dsa-fs-grid {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+}
+
+.ca-modal {
+  position: fixed;
+  inset: 0;
+  background: #000a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 14px;
+}
+
+.ca-box {
+  width: min(740px, 100%);
+  border-color: var(--cy);
+}

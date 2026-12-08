@@ -1,0 +1,224 @@
+import { useEffect, useRef } from 'react';
+import { hl } from '../utils/highlight.js';
+
+export function computeEnterInsertion(text, start, end, language = 'python') {
+  const before = String(text || '').slice(0, start);
+  const after = String(text || '').slice(end);
+  const lastNl = before.lastIndexOf('\n');
+  const currentLineBefore = before.slice(lastNl + 1);
+  const baseIndent = (currentLineBefore.match(/^[ \t]*/) || [''])[0];
+  const trimmedRight = currentLineBefore.trimEnd();
+  const isPyLike = language === 'python';
+  const opensBlock = isPyLike ? trimmedRight.endsWith(':') : trimmedRight.endsWith('{');
+  const closesBraceRightAfter = !isPyLike && trimmedRight.endsWith('{') && after.trimStart().startsWith('}');
+  const dedentAfterPy =
+    isPyLike &&
+    /^(return\b|break\b|continue\b|pass\b|raise\b)/.test(trimmedRight.trim()) &&
+    baseIndent.length >= 4;
+
+  if (closesBraceRightAfter) {
+    const insert = `\n${baseIndent}    \n${baseIndent}`;
+    const caret = start + 1 + baseIndent.length + 4;
+    return { nextText: before + insert + after, caret };
+  }
+
+  const nextIndent = opensBlock
+    ? baseIndent + '    '
+    : dedentAfterPy
+      ? baseIndent.slice(0, baseIndent.length - 4)
+      : baseIndent;
+  const insert = '\n' + nextIndent;
+  return { nextText: before + insert + after, caret: start + insert.length };
+}
+
+export function CodeEditor({
+  value,
+  onChange,
+  language = 'python',
+  breakpoints,
+  onToggleBreakpoint,
+  activeLine,
+  highlightLines = null,
+  withGutter = false,
+  minHeight = 200,
+  placeholder = '',
+  onCtrlEnter,
+  onCursorLineChange,
+}) {
+  const preRef = useRef(null);
+  const gutRef = useRef(null);
+  const hlRef = useRef(null);
+  const taRef = useRef(null);
+
+  const lines = String(value || '').split('\n');
+  const highlightedHtml = hl(value, language) + '\n';
+
+  const bandStart = highlightLines && Array.isArray(highlightLines) ? Math.max(1, highlightLines[0]) : null;
+  const bandEnd = bandStart ? Math.max(bandStart, highlightLines[1] || bandStart) : null;
+
+  const syncVisualScroll = (ta) => {
+    if (!ta) return;
+    if (preRef.current) preRef.current.style.transform = `translate(${-ta.scrollLeft}px, ${-ta.scrollTop}px)`;
+    if (hlRef.current) hlRef.current.style.transform = `translateY(${-ta.scrollTop}px)`;
+    if (gutRef.current) gutRef.current.scrollTop = ta.scrollTop;
+  };
+
+  useEffect(() => {
+    if (!withGutter || !bandStart || !taRef.current) return;
+    const ta = taRef.current;
+    const targetY = Math.max(0, (bandStart - 1) * 22 - Math.floor(ta.clientHeight * 0.25));
+    if (ta.scrollTop > (bandStart - 1) * 22 || ta.scrollTop + ta.clientHeight < bandEnd * 22 + 12) {
+      ta.scrollTop = targetY;
+    }
+    syncVisualScroll(ta);
+  }, [withGutter, bandStart, bandEnd]);
+
+  const emitCursorLine = (ta, explicitText, explicitPos) => {
+    if (!onCursorLineChange) return;
+    const text = explicitText !== undefined ? explicitText : String((ta && ta.value) || '');
+    const pos = explicitPos !== undefined ? explicitPos : (ta && ta.selectionStart) || 0;
+    const lineNum = text.slice(0, pos).split('\n').length;
+    onCursorLineChange(lineNum);
+  };
+
+  const syncScroll = (e) => {
+    syncVisualScroll(e.target);
+  };
+
+  const applyEditAndCaret = (nextText, caretPos) => {
+    onChange(nextText);
+    emitCursorLine(null, nextText, caretPos);
+    requestAnimationFrame(() => {
+      if (taRef.current) {
+        taRef.current.selectionStart = taRef.current.selectionEnd = caretPos;
+        emitCursorLine(taRef.current);
+      }
+    });
+  };
+
+  const handleKeyDown = (e) => {
+    if (onCtrlEnter && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      onCtrlEnter();
+      return;
+    }
+
+    const ta = e.target;
+    const text = String(value || '');
+    const start = ta.selectionStart ?? text.length;
+    const end = ta.selectionEnd ?? start;
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (e.shiftKey) {
+        const lineStart = text.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+        const linePrefix = text.slice(lineStart, start);
+        const removeCount = Math.min(4, (linePrefix.match(/^[ ]+/) || [''])[0].length);
+        if (removeCount > 0) {
+          const next = text.slice(0, lineStart) + text.slice(lineStart + removeCount);
+          applyEditAndCaret(next, Math.max(lineStart, start - removeCount));
+        }
+        return;
+      }
+      const next = text.slice(0, start) + '    ' + text.slice(end);
+      applyEditAndCaret(next, start + 4);
+      return;
+    }
+
+    if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const { nextText, caret } = computeEnterInsertion(text, start, end, language);
+      applyEditAndCaret(nextText, caret);
+    }
+  };
+
+  if (withGutter) {
+    const scrollTop = taRef.current ? taRef.current.scrollTop : 0;
+    const hlTop = 10 + ((activeLine || 1) - 1) * 22;
+    const bandTop = bandStart ? 10 + (bandStart - 1) * 22 : 0;
+    const bandHeight = bandStart ? (bandEnd - bandStart + 1) * 22 : 0;
+    return (
+      <div className="ed" style={{ minHeight }}>
+        <div className="gut" ref={gutRef}>
+          {lines.map((_, i) => {
+            const ln = i + 1;
+            const hasBp = breakpoints && breakpoints.has(ln);
+            const inExecBand = bandStart && ln >= bandStart && ln <= bandEnd;
+            const isCurLine = !inExecBand && activeLine === ln;
+            return (
+              <div
+                key={ln}
+                className={`${hasBp ? 'bp ' : ''}${inExecBand ? 'exec-ln' : isCurLine ? 'cur-ln' : ''}`}
+                onClick={() => onToggleBreakpoint && onToggleBreakpoint(ln)}
+              >
+                {ln}
+              </div>
+            );
+          })}
+        </div>
+        <div className="ed-body">
+          {bandStart ? (
+            <div
+              ref={hlRef}
+              className="hl hl-band"
+              style={{
+                top: `${bandTop}px`,
+                height: `${bandHeight}px`,
+                transform: `translateY(${-scrollTop}px)`,
+              }}
+            />
+          ) : activeLine ? (
+            <div
+              ref={hlRef}
+              className="hl"
+              style={{
+                top: `${hlTop}px`,
+                transform: `translateY(${-scrollTop}px)`,
+              }}
+            />
+          ) : null}
+          <pre className="epre" aria-hidden="true">
+            <div ref={preRef} dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+          </pre>
+          <textarea
+            ref={taRef}
+            value={value}
+            spellCheck={false}
+            placeholder={placeholder}
+            onChange={(e) => {
+              onChange(e.target.value);
+              emitCursorLine(e.target);
+            }}
+            onClick={(e) => emitCursorLine(e.target)}
+            onKeyUp={(e) => emitCursorLine(e.target)}
+            onScroll={syncScroll}
+            onKeyDown={handleKeyDown}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="hlw-box" style={{ minHeight }}>
+      <pre className="hlp" aria-hidden="true">
+        <div ref={preRef} dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+      </pre>
+      <textarea
+        ref={taRef}
+        value={value}
+        spellCheck={false}
+        placeholder={placeholder}
+        style={{ minHeight }}
+        onChange={(e) => {
+          onChange(e.target.value);
+          emitCursorLine(e.target);
+        }}
+        onClick={(e) => emitCursorLine(e.target)}
+        onKeyUp={(e) => emitCursorLine(e.target)}
+        onScroll={syncScroll}
+        onKeyDown={handleKeyDown}
+      />
+    </div>
+  );
+}
