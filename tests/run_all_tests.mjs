@@ -642,7 +642,7 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
     const appHtml = renderToString(React.createElement(App));
     assert.ok(appHtml.includes('TRACE') && appHtml.includes('LAB'));
     assert.ok(!appHtml.includes('Practice 0/5'), 'Header must not show Practice 0/5 anymore');
-    assert.ok(appHtml.includes('# Python code') && appHtml.includes('DSA with Python'), 'TraceLab initial view must show # Python code & DSA with Python starter');
+    assert.ok(appHtml.includes('# Write any code language or DSA here'), 'TraceLab initial view must show any-language & DSA starter');
     assert.ok(!appHtml.includes('x = x * 2'), 'Initial load must not pre-fill default sample code');
     assert.ok(appHtml.includes('Time') && appHtml.includes('Space'), 'TraceLab should render Time & Space complexity');
     assert.ok(appHtml.includes('Practice') && appHtml.includes('Predict Output'), 'Practice moved into Trace Lab');
@@ -855,8 +855,8 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
         autoExplainTick: 0,
       })
     );
-    assert.ok(blankAiHtml.includes('# Write Python AI / LLM / RAG code here') && !blankAiHtml.includes('langchain_text_splitters'));
-    assert.equal(TRACE_STARTER('Python'), '# Python code & DSA with Python\n');
+    assert.ok(blankAiHtml.includes('# Write Python AI, RAG, LangChain, LangGraph codes here') && !blankAiHtml.includes('langchain_text_splitters'));
+    assert.equal(TRACE_STARTER('Python'), '# Write any code language or DSA here\n');
 
     const { CodingPractice } = await vite.ssrLoadModule('/src/components/AiLab/CodingPractice.jsx');
     const practiceHtml = renderToString(

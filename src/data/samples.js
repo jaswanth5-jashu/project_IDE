@@ -148,9 +148,8 @@ export const TRACE_EX_TEMPLATE = (lang) => {
 };
 
 export const TRACE_STARTER = (lang = 'Python') => {
-  if (lang === 'Python') return '# Python code & DSA with Python\n';
-  if (lang === 'Ruby') return '# Ruby code\n';
-  return `// ${lang} code\n`;
+  if (lang === 'Python' || lang === 'Ruby') return '# Write any code language or DSA here\n';
+  return `// Write any code language (${lang}) or DSA here\n`;
 };
 
 export const SQL_STARTER = '-- Write or paste SQL query here\n';
@@ -162,4 +161,4 @@ export const FE_STARTER_CODE = {
   jsx: '// Write React App.jsx code here\n',
 };
 
-export const AI_STARTER = '# Write Python AI / LLM / RAG code here\n';
+export const AI_STARTER = '# Write Python AI, RAG, LangChain, LangGraph codes here\n';
