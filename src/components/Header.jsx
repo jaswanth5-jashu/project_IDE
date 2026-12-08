@@ -37,9 +37,6 @@ export function Header({
         TRACE<b>LAB</b>
       </span>
       <span className="badge">v2.0 React</span>
-      <span className="badge cy" title="Execution mode for current Trace Lab language">
-        {traceBadgeText}
-      </span>
       <span className="sp" />
 
       {activeLab === 'trace' && (

@@ -642,6 +642,7 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
     const appHtml = renderToString(React.createElement(App));
     assert.ok(appHtml.includes('TRACE') && appHtml.includes('LAB'));
     assert.ok(!appHtml.includes('Practice 0/5'), 'Header must not show Practice 0/5 anymore');
+    assert.ok(!appHtml.includes('Python-subset tracer'), 'Header must not show Python-subset tracer badge');
     assert.ok(appHtml.includes('# Write any code language or DSA here'), 'TraceLab initial view must show any-language & DSA starter');
     assert.ok(!appHtml.includes('x = x * 2'), 'Initial load must not pre-fill default sample code');
     assert.ok(appHtml.includes('Time') && appHtml.includes('Space'), 'TraceLab should render Time & Space complexity');
