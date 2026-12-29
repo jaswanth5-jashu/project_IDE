@@ -39,6 +39,63 @@ export function CodeZoomControls({ zoom = 1, onChangeZoom }) {
   );
 }
 
+const AUTO_PAIRS = {
+  '(': ')',
+  '[': ']',
+  '{': '}',
+  '"': '"',
+  "'": "'",
+  '`': '`',
+};
+const CLOSE_CHARS = new Set(Object.values(AUTO_PAIRS));
+
+export function computeAutoCloseEdit(text, start, end, key) {
+  const src = String(text || '');
+  if (key === 'Backspace') {
+    if (start === end && start > 0 && start < src.length) {
+      const prevCh = src[start - 1];
+      const nextCh = src[start];
+      if (AUTO_PAIRS[prevCh] === nextCh) {
+        return {
+          nextText: src.slice(0, start - 1) + src.slice(start + 1),
+          selStart: start - 1,
+          selEnd: start - 1,
+        };
+      }
+    }
+    return null;
+  }
+
+  if (start === end && CLOSE_CHARS.has(key) && src[start] === key) {
+    return { nextText: src, selStart: start + 1, selEnd: start + 1, moveOnly: true };
+  }
+
+  if (Object.prototype.hasOwnProperty.call(AUTO_PAIRS, key)) {
+    const closeCh = AUTO_PAIRS[key];
+    if (start !== end) {
+      return {
+        nextText: src.slice(0, start) + key + src.slice(start, end) + closeCh + src.slice(end),
+        selStart: start + 1,
+        selEnd: end + 1,
+      };
+    }
+    const prev = start > 0 ? src[start - 1] : '';
+    const next = start < src.length ? src[start] : '';
+    if (key === "'" || key === '"' || key === '`') {
+      if (/[A-Za-z0-9_\\]/.test(prev) || /[A-Za-z0-9_]/.test(next)) return null;
+    } else if (/[A-Za-z0-9_]/.test(next)) {
+      return null;
+    }
+    return {
+      nextText: src.slice(0, start) + key + closeCh + src.slice(end),
+      selStart: start + 1,
+      selEnd: start + 1,
+    };
+  }
+
+  return null;
+}
+
 export function computeEnterInsertion(text, start, end, language = 'python') {
   const before = String(text || '').slice(0, start);
   const after = String(text || '').slice(end);
@@ -46,15 +103,19 @@ export function computeEnterInsertion(text, start, end, language = 'python') {
   const currentLineBefore = before.slice(lastNl + 1);
   const baseIndent = (currentLineBefore.match(/^[ \t]*/) || [''])[0];
   const trimmedRight = currentLineBefore.trimEnd();
+  const afterTrimmed = after.trimStart();
   const isPyLike = language === 'python';
   const opensBlock = isPyLike ? trimmedRight.endsWith(':') : trimmedRight.endsWith('{');
-  const closesBraceRightAfter = !isPyLike && trimmedRight.endsWith('{') && after.trimStart().startsWith('}');
+  const closesPairRightAfter =
+    (trimmedRight.endsWith('{') && afterTrimmed.startsWith('}')) ||
+    (trimmedRight.endsWith('(') && afterTrimmed.startsWith(')')) ||
+    (trimmedRight.endsWith('[') && afterTrimmed.startsWith(']'));
   const dedentAfterPy =
     isPyLike &&
     /^(return\b|break\b|continue\b|pass\b|raise\b)/.test(trimmedRight.trim()) &&
     baseIndent.length >= 4;
 
-  if (closesBraceRightAfter) {
+  if (closesPairRightAfter) {
     const insert = `\n${baseIndent}    \n${baseIndent}`;
     const caret = start + 1 + baseIndent.length + 4;
     return { nextText: before + insert + after, caret };
@@ -129,12 +190,13 @@ export function CodeEditor({
     syncVisualScroll(e.target);
   };
 
-  const applyEditAndCaret = (nextText, caretPos) => {
-    onChange(nextText);
-    emitCursorLine(null, nextText, caretPos);
+  const applyEditAndCaret = (nextText, caretStart, caretEnd = caretStart, moveOnly = false) => {
+    if (!moveOnly) onChange(nextText);
+    emitCursorLine(null, nextText, caretStart);
     requestAnimationFrame(() => {
       if (taRef.current) {
-        taRef.current.selectionStart = taRef.current.selectionEnd = caretPos;
+        taRef.current.selectionStart = caretStart;
+        taRef.current.selectionEnd = caretEnd;
         emitCursorLine(taRef.current);
       }
     });
@@ -173,6 +235,15 @@ export function CodeEditor({
       e.preventDefault();
       const { nextText, caret } = computeEnterInsertion(text, start, end, language);
       applyEditAndCaret(nextText, caret);
+      return;
+    }
+
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      const auto = computeAutoCloseEdit(text, start, end, e.key);
+      if (auto) {
+        e.preventDefault();
+        applyEditAndCaret(auto.nextText, auto.selStart, auto.selEnd, Boolean(auto.moveOnly));
+      }
     }
   };
 

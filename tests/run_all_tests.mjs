@@ -690,7 +690,7 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
       'SQL Lab must lock panel height, scroll query editor internally, and include code zoom controls'
     );
 
-    const { CodeEditor, computeEnterInsertion } = await vite.ssrLoadModule('/src/components/CodeEditor.jsx');
+    const { CodeEditor, computeEnterInsertion, computeAutoCloseEdit } = await vite.ssrLoadModule('/src/components/CodeEditor.jsx');
     const multiHlHtml = renderToString(
       React.createElement(CodeEditor, {
         value: 'SELECT *\nFROM employees\nWHERE salary > 50000;',
@@ -703,6 +703,19 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
     );
     assert.ok(multiHlHtml.includes('hl-band') && multiHlHtml.includes('exec-ln'), 'SQL editor must highlight executing line range');
     assert.ok(multiHlHtml.includes('font-size:20px') && multiHlHtml.includes('line-height:33px'), 'CodeEditor must scale font and line height cleanly when zoomed');
+
+    // Auto-close brackets & quotes across all labs
+    assert.deepEqual(computeAutoCloseEdit('print', 5, 5, '('), { nextText: 'print()', selStart: 6, selEnd: 6 });
+    assert.deepEqual(computeAutoCloseEdit('nums = ', 7, 7, '['), { nextText: 'nums = []', selStart: 8, selEnd: 8 });
+    assert.deepEqual(computeAutoCloseEdit('d = ', 4, 4, '{'), { nextText: 'd = {}', selStart: 5, selEnd: 5 });
+    assert.deepEqual(computeAutoCloseEdit('s = ', 4, 4, '"'), { nextText: 's = ""', selStart: 5, selEnd: 5 });
+    assert.deepEqual(computeAutoCloseEdit('s = ', 4, 4, "'"), { nextText: "s = ''", selStart: 5, selEnd: 5 });
+    assert.deepEqual(computeAutoCloseEdit('s = ', 4, 4, '`'), { nextText: 's = ``', selStart: 5, selEnd: 5 });
+    assert.deepEqual(computeAutoCloseEdit('hello', 0, 5, '('), { nextText: '(hello)', selStart: 1, selEnd: 6 });
+    assert.deepEqual(computeAutoCloseEdit('print(x)', 7, 7, ')'), { nextText: 'print(x)', selStart: 8, selEnd: 8, moveOnly: true });
+    assert.deepEqual(computeAutoCloseEdit('print()', 6, 6, 'Backspace'), { nextText: 'print', selStart: 5, selEnd: 5 });
+    assert.equal(computeAutoCloseEdit('don', 3, 3, "'"), null);
+    assert.equal(computeEnterInsertion('arr = []', 7, 7, 'python').nextText, 'arr = [\n    \n]');
 
     // Trace Lab auto-indentation + Live Line 2 Animated Visual checks
     const { FlowStage } = await vite.ssrLoadModule('/src/components/TraceLab/FlowStage.jsx');
