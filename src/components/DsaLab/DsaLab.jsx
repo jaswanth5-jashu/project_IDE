@@ -5,6 +5,7 @@ import { explainCodeLive } from '../../engines/liveExplainer.js';
 import { LANG_NAMES, translatePhrase } from '../../engines/translators.js';
 import { hl } from '../../utils/highlight.js';
 import { TypewriterText } from '../AnimatedExplanation.jsx';
+import { CodeZoomControls } from '../CodeEditor.jsx';
 import {
   ClockIcon,
   CodeIcon,
@@ -36,7 +37,17 @@ function parseArrInput(str, allowNeg) {
   return a.length >= 2 ? a : [5, 2, 9, 1, 7, 3, 8];
 }
 
-export function DsaLab({ explainLang = 'en', aiConfig, onCrossNavigate, selectedAlgoExternal }) {
+export function DsaLab({
+  explainLang = 'en',
+  aiConfig,
+  onCrossNavigate,
+  selectedAlgoExternal,
+  codeZoom: controlledCodeZoom,
+  onChangeCodeZoom: onControlledCodeZoom,
+}) {
+  const [localCodeZoom, setLocalCodeZoom] = useState(1);
+  const codeZoom = controlledCodeZoom ?? localCodeZoom;
+  const setCodeZoom = onControlledCodeZoom ?? setLocalCodeZoom;
   const [algoKey, setAlgoKey] = useState('bubble');
   const [arrStr, setArrStr] = useState('5,2,9,1,7,3,8');
   const [targetStr, setTargetStr] = useState('');
@@ -309,6 +320,7 @@ export function DsaLab({ explainLang = 'en', aiConfig, onCrossNavigate, selected
             <div className="ch">
               Reference Code
               <span className="sp" />
+              <CodeZoomControls zoom={codeZoom} onChangeZoom={setCodeZoom} />
               <button
                 className={codeLang === 'py' ? 'p' : ''}
                 onClick={() => {
@@ -344,7 +356,15 @@ export function DsaLab({ explainLang = 'en', aiConfig, onCrossNavigate, selected
             </div>
 
             <div className="bx">
-              <div className="dc-code" role="region" aria-label="Algorithm reference code">
+              <div
+                className="dc-code"
+                role="region"
+                aria-label="Algorithm reference code"
+                style={{
+                  fontSize: `${Math.round(13 * codeZoom)}px`,
+                  lineHeight: `${Math.round(21 * codeZoom)}px`,
+                }}
+              >
                 {codeLines.map((ln, idx) => (
                   <div
                     key={idx}

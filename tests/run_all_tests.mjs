@@ -651,6 +651,7 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
       appHtml.includes('trace-dvh-grip') && appHtml.includes('dsplit') && appHtml.includes('Full Screen'),
       'TraceLab must include draggable splitters and Full Screen animation/explanation controls'
     );
+    assert.ok(appHtml.includes('code-zoom-seg') && appHtml.includes('100%'), 'TraceLab must show left-side live code zoom controls');
 
     const traceExecHtml = renderToString(
       React.createElement(TraceLab, {
@@ -685,8 +686,8 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
     assert.ok(!sqlHtml.includes('Everyday Analogy') && !sqlHtml.includes('Input / Trigger'), 'Old heavy cards must not appear in SQL Lab');
     assert.ok(sqlHtml.includes('Demo Data') && sqlHtml.includes('Provide Data'));
     assert.ok(
-      sqlHtml.includes('sql-panel-card') && sqlHtml.includes('sql-editor-scroll') && sqlHtml.includes('sql-data-box'),
-      'SQL Lab must lock panel height and scroll query editor internally'
+      sqlHtml.includes('sql-panel-card') && sqlHtml.includes('sql-editor-scroll') && sqlHtml.includes('sql-data-box') && sqlHtml.includes('code-zoom-seg'),
+      'SQL Lab must lock panel height, scroll query editor internally, and include code zoom controls'
     );
 
     const { CodeEditor, computeEnterInsertion } = await vite.ssrLoadModule('/src/components/CodeEditor.jsx');
@@ -697,9 +698,11 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
         language: 'sql',
         withGutter: true,
         highlightLines: [2, 3],
+        zoom: 1.5,
       })
     );
     assert.ok(multiHlHtml.includes('hl-band') && multiHlHtml.includes('exec-ln'), 'SQL editor must highlight executing line range');
+    assert.ok(multiHlHtml.includes('font-size:20px') && multiHlHtml.includes('line-height:33px'), 'CodeEditor must scale font and line height cleanly when zoomed');
 
     // Trace Lab auto-indentation + Live Line 2 Animated Visual checks
     const { FlowStage } = await vite.ssrLoadModule('/src/components/TraceLab/FlowStage.jsx');
@@ -740,6 +743,7 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
     assert.ok(feHtml.includes('index.html') && feHtml.includes('styles.css') && feHtml.includes('app.js') && feHtml.includes('App.jsx'));
     assert.ok(feHtml.includes('Desktop') && feHtml.includes('Tablet') && feHtml.includes('Mobile'));
     assert.ok(feHtml.includes('If you click a button') && feHtml.includes('Animate Lines') && feHtml.includes('Max Explanation'));
+    assert.ok(feHtml.includes('code-zoom-seg'), 'Frontend Lab must show left-side code zoom controls');
 
     const { DomTree } = await vite.ssrLoadModule('/src/components/FrontendLab/DomTree.jsx');
     const domHtml = renderToString(
@@ -776,6 +780,7 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
     assert.ok(aiHtml.includes('Edit') && aiHtml.includes('Execute'));
     assert.ok(!aiHtml.includes('Encrypted API Key Vault'), 'Vault stays inside Check Your Code interface');
     assert.ok(!aiHtml.includes('Practice (10 questions)'), 'Practice must be removed from AI Labs');
+    assert.ok(aiHtml.includes('code-zoom-seg'), 'AI Labs must show left-side code zoom controls');
 
     const { ApiKeyVault } = await vite.ssrLoadModule('/src/components/AiLab/ApiKeyVault.jsx');
     const vaultAskHtml = renderToString(
@@ -820,6 +825,7 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
     assert.ok(dsaHtml.includes('Complexity Analyzer') && dsaHtml.includes('Use Trace Lab') && dsaHtml.includes('100%'));
     assert.ok(!dsaHtml.includes('Blank IDE') && !dsaHtml.includes('Fullscreen IDE'), 'Blank IDE & Fullscreen IDE removed from DSA Lab');
     assert.ok(!dsaHtml.includes('Complexity analyzer · any language'), 'Complexity analyzer must open only via button modal');
+    assert.ok(dsaHtml.includes('code-zoom-seg'), 'DSA Lab must show left-side code zoom controls');
 
     const blankSqlHtml = renderToString(
       React.createElement(SqlLab, {

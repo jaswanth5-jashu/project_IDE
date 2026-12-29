@@ -18,6 +18,7 @@ export function App() {
   const [activeLab, setActiveLab] = useState('trace');
   const [theme, setTheme] = useState('dark');
   const [explainLang, setExplainLang] = useState('en');
+  const [codeZoom, setCodeZoom] = useState(1);
 
   // Trace Lab state — always starts cleanly with Python / DSA with Python prompt
   const [traceLang, setTraceLang] = useState('Python');
@@ -147,6 +148,8 @@ export function App() {
           onCrossNavigate={handleCrossNavigate}
           aiTraceTrigger={aiTraceTrigger}
           onBadgeChange={setTraceBadgeText}
+          codeZoom={codeZoom}
+          onChangeCodeZoom={setCodeZoom}
         />
       )}
 
@@ -157,6 +160,8 @@ export function App() {
           explainLang={explainLang}
           onCrossNavigate={handleCrossNavigate}
           autoRunTick={sqlAutoRunTick}
+          codeZoom={codeZoom}
+          onChangeCodeZoom={setCodeZoom}
         />
       )}
 
@@ -167,6 +172,8 @@ export function App() {
           explainLang={explainLang}
           onCrossNavigate={handleCrossNavigate}
           autoRunTick={feAutoRunTick}
+          codeZoom={codeZoom}
+          onChangeCodeZoom={setCodeZoom}
         />
       )}
 
@@ -181,6 +188,8 @@ export function App() {
           onKeyChanged={setHasKey}
           onCrossNavigate={handleCrossNavigate}
           autoExplainTick={aiAutoExplainTick}
+          codeZoom={codeZoom}
+          onChangeCodeZoom={setCodeZoom}
         />
       )}
 
@@ -190,6 +199,8 @@ export function App() {
           aiConfig={aiConfig}
           onCrossNavigate={handleCrossNavigate}
           selectedAlgoExternal={dsaAlgoJump}
+          codeZoom={codeZoom}
+          onChangeCodeZoom={setCodeZoom}
         />
       )}
     </div>

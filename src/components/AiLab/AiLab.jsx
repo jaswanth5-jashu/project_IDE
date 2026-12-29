@@ -19,7 +19,7 @@ import {
 } from '../../utils/docParser.js';
 import { guessLang, hl } from '../../utils/highlight.js';
 import { TypewriterText } from '../AnimatedExplanation.jsx';
-import { CodeEditor } from '../CodeEditor.jsx';
+import { CodeEditor, CodeZoomControls } from '../CodeEditor.jsx';
 import { CrossLabBanner } from '../CrossLabBanner.jsx';
 import {
   CheckIcon,
@@ -81,7 +81,12 @@ export function AiLab({
   onKeyChanged,
   onCrossNavigate,
   autoExplainTick,
+  codeZoom: controlledCodeZoom,
+  onChangeCodeZoom: onControlledCodeZoom,
 }) {
+  const [localCodeZoom, setLocalCodeZoom] = useState(1);
+  const codeZoom = controlledCodeZoom ?? localCodeZoom;
+  const setCodeZoom = onControlledCodeZoom ?? setLocalCodeZoom;
   // Separate interfaces: 'studio' (offline AI Code Studio) vs 'check' (Check Your Code with API key & high-level visualization + output)
   const [aiTab, setAiTab] = useState('studio');
 
@@ -474,6 +479,7 @@ export function AiLab({
             <div className="ch">
               Your code
               <span className="sp" />
+              <CodeZoomControls zoom={codeZoom} onChangeZoom={setCodeZoom} />
               <button
                 onClick={() => {
                   setPlaying(false);
@@ -504,10 +510,19 @@ export function AiLab({
                     activeLine={cursorLine}
                     minHeight={220}
                     placeholder="Write or paste long Python, LangChain, LangGraph, or JS code here (scrolls inside desktop height)..."
+                    zoom={codeZoom}
+                    onChangeZoom={setCodeZoom}
                   />
                 </div>
               ) : (
-                <div ref={cviewRef} className="cv2 ai-cv-fill">
+                <div
+                  ref={cviewRef}
+                  className="cv2 ai-cv-fill"
+                  style={{
+                    fontSize: `${Math.round(13 * codeZoom)}px`,
+                    lineHeight: `${Math.round(21 * codeZoom)}px`,
+                  }}
+                >
                   {codeLines.map((lineText, idx) => {
                     const ln = idx + 1;
                     const on = currentStep && ln >= currentStep.l[0] && ln <= currentStep.l[1];
@@ -679,6 +694,7 @@ export function AiLab({
               <div className="ch">
                 Paste Code to Check
                 <span className="sp" />
+                <CodeZoomControls zoom={codeZoom} onChangeZoom={setCodeZoom} />
                 <button
                   onClick={() => {
                     setCheckPlaying(false);
@@ -710,10 +726,19 @@ export function AiLab({
                       activeLine={checkCursorLine}
                       minHeight={200}
                       placeholder="Paste any long code here, enter your Gemini / OpenRouter API key above, and click Execute & Explain..."
+                      zoom={codeZoom}
+                      onChangeZoom={setCodeZoom}
                     />
                   </div>
                 ) : (
-                  <div ref={checkViewRef} className="cv2 ai-cv-fill">
+                  <div
+                    ref={checkViewRef}
+                    className="cv2 ai-cv-fill"
+                    style={{
+                      fontSize: `${Math.round(13 * codeZoom)}px`,
+                      lineHeight: `${Math.round(21 * codeZoom)}px`,
+                    }}
+                  >
                     {checkCodeLines.map((lineText, idx) => {
                       const ln = idx + 1;
                       const on = currentCheckStep && ln >= currentCheckStep.l[0] && ln <= currentCheckStep.l[1];

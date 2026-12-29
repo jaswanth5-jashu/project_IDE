@@ -9,7 +9,7 @@ import { explainStep } from '../../engines/translators.js';
 import { detectCodeTarget } from '../../utils/crossLabDetector.js';
 import { hl } from '../../utils/highlight.js';
 import { CodingPractice } from '../AiLab/CodingPractice.jsx';
-import { CodeEditor } from '../CodeEditor.jsx';
+import { CodeEditor, CodeZoomControls } from '../CodeEditor.jsx';
 import { CrossLabBanner } from '../CrossLabBanner.jsx';
 import {
   AlertIcon,
@@ -41,7 +41,12 @@ export function TraceLab({
   onCrossNavigate,
   aiTraceTrigger,
   onBadgeChange,
+  codeZoom: controlledCodeZoom,
+  onChangeCodeZoom: onControlledCodeZoom,
 }) {
+  const [localCodeZoom, setLocalCodeZoom] = useState(1);
+  const codeZoom = controlledCodeZoom ?? localCodeZoom;
+  const setCodeZoom = onControlledCodeZoom ?? setLocalCodeZoom;
   const [traceSubView, setTraceSubView] = useState('tracer'); // 'tracer' | 'practice'
   const [predictOpen, setPredictOpen] = useState(false);
   const [solved, setSolved] = useState(() => {
@@ -340,7 +345,12 @@ export function TraceLab({
             Predict Output ({solved.size} solved)
           </button>
         </div>
-        <CodingPractice aiConfig={aiConfig} hasKey={hasKey} />
+        <CodingPractice
+          aiConfig={aiConfig}
+          hasKey={hasKey}
+          codeZoom={codeZoom}
+          onChangeCodeZoom={setCodeZoom}
+        />
         <PracticeModal
           open={predictOpen}
           onClose={() => setPredictOpen(false)}
@@ -786,6 +796,7 @@ export function TraceLab({
             </optgroup>
           </select>
           <span className="sp" />
+          <CodeZoomControls zoom={codeZoom} onChangeZoom={setCodeZoom} />
           <span style={{ fontSize: 10 }}>click gutter = bp</span>
         </div>
 
@@ -818,6 +829,8 @@ export function TraceLab({
           activeLine={activeLine}
           highlightLines={executingLineRange}
           withGutter
+          zoom={codeZoom}
+          onChangeZoom={setCodeZoom}
         />
 
         <LiveExplainStrip liveInfo={liveInfo} />

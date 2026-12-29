@@ -7,7 +7,7 @@ import { translatePhrase, translateSqlStage } from '../../engines/translators.js
 import { detectCodeTarget } from '../../utils/crossLabDetector.js';
 import { hl } from '../../utils/highlight.js';
 import { TypewriterText } from '../AnimatedExplanation.jsx';
-import { CodeEditor } from '../CodeEditor.jsx';
+import { CodeEditor, CodeZoomControls } from '../CodeEditor.jsx';
 import { CrossLabBanner } from '../CrossLabBanner.jsx';
 import {
   AlertIcon,
@@ -89,8 +89,19 @@ function SqlTable({ cols, rows, flags, highlightCols }) {
 
 const DEFAULT_CUSTOM_CSV = `id,name,department,score\n1,Aarav,Engineering,94\n2,Diya,Design,88\n3,Kabir,Engineering,79\n4,Meera,Product,91`;
 
-export function SqlLab({ query, onChangeQuery, explainLang = 'en', onCrossNavigate, autoRunTick }) {
+export function SqlLab({
+  query,
+  onChangeQuery,
+  explainLang = 'en',
+  onCrossNavigate,
+  autoRunTick,
+  codeZoom: controlledCodeZoom,
+  onChangeCodeZoom: onControlledCodeZoom,
+}) {
   const dbRef = useRef(null);
+  const [localCodeZoom, setLocalCodeZoom] = useState(1);
+  const codeZoom = controlledCodeZoom ?? localCodeZoom;
+  const setCodeZoom = onControlledCodeZoom ?? setLocalCodeZoom;
   const [dataMode, setDataMode] = useState('demo');
   const [customTableName, setCustomTableName] = useState('custom_data');
   const [customRaw, setCustomRaw] = useState(DEFAULT_CUSTOM_CSV);
@@ -436,6 +447,7 @@ export function SqlLab({ query, onChangeQuery, explainLang = 'en', onCrossNaviga
           <div className="ch">
             Query Editor
             <span className="sp" />
+            <CodeZoomControls zoom={codeZoom} onChangeZoom={setCodeZoom} />
             <div className="fe-mode-seg">
               <button className={dataMode === 'demo' ? 'active' : ''} onClick={() => setDataMode('demo')}>
                 Demo Data
@@ -457,6 +469,8 @@ export function SqlLab({ query, onChangeQuery, explainLang = 'en', onCrossNaviga
               highlightLines={executingLineRange}
               minHeight={180}
               onCtrlEnter={() => runQuery(query)}
+              zoom={codeZoom}
+              onChangeZoom={setCodeZoom}
             />
           </div>
 

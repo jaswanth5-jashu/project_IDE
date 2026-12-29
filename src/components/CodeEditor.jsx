@@ -1,5 +1,43 @@
 import { useEffect, useRef } from 'react';
 import { hl } from '../utils/highlight.js';
+import { ZoomInIcon, ZoomOutIcon } from './Icons.jsx';
+
+export function clampCodeZoom(z) {
+  return Math.min(1.8, Math.max(0.7, Number((+z || 1).toFixed(2))));
+}
+
+export function CodeZoomControls({ zoom = 1, onChangeZoom }) {
+  if (!onChangeZoom) return null;
+  const safe = clampCodeZoom(zoom);
+  return (
+    <div className="code-zoom-seg" role="group" aria-label="Code editor zoom">
+      <button
+        type="button"
+        onClick={() => onChangeZoom(clampCodeZoom(safe - 0.1))}
+        title="Zoom out code"
+        aria-label="Zoom out code"
+      >
+        <ZoomOutIcon size={12} />
+      </button>
+      <button
+        type="button"
+        className="code-zoom-pct"
+        onClick={() => onChangeZoom(1)}
+        title="Reset code zoom to 100%"
+      >
+        {Math.round(safe * 100)}%
+      </button>
+      <button
+        type="button"
+        onClick={() => onChangeZoom(clampCodeZoom(safe + 0.1))}
+        title="Zoom in code"
+        aria-label="Zoom in code"
+      >
+        <ZoomInIcon size={12} />
+      </button>
+    </div>
+  );
+}
 
 export function computeEnterInsertion(text, start, end, language = 'python') {
   const before = String(text || '').slice(0, start);
@@ -44,11 +82,17 @@ export function CodeEditor({
   placeholder = '',
   onCtrlEnter,
   onCursorLineChange,
+  zoom = 1,
+  onChangeZoom,
 }) {
   const preRef = useRef(null);
   const gutRef = useRef(null);
   const hlRef = useRef(null);
   const taRef = useRef(null);
+
+  const safeZoom = clampCodeZoom(zoom);
+  const fontSizePx = Math.round(13 * safeZoom);
+  const lineHeightPx = Math.round(22 * safeZoom);
 
   const lines = String(value || '').split('\n');
   const highlightedHtml = hl(value, language) + '\n';
@@ -66,12 +110,12 @@ export function CodeEditor({
   useEffect(() => {
     if (!withGutter || !bandStart || !taRef.current) return;
     const ta = taRef.current;
-    const targetY = Math.max(0, (bandStart - 1) * 22 - Math.floor(ta.clientHeight * 0.25));
-    if (ta.scrollTop > (bandStart - 1) * 22 || ta.scrollTop + ta.clientHeight < bandEnd * 22 + 12) {
+    const targetY = Math.max(0, (bandStart - 1) * lineHeightPx - Math.floor(ta.clientHeight * 0.25));
+    if (ta.scrollTop > (bandStart - 1) * lineHeightPx || ta.scrollTop + ta.clientHeight < bandEnd * lineHeightPx + 12) {
       ta.scrollTop = targetY;
     }
     syncVisualScroll(ta);
-  }, [withGutter, bandStart, bandEnd]);
+  }, [withGutter, bandStart, bandEnd, lineHeightPx]);
 
   const emitCursorLine = (ta, explicitText, explicitPos) => {
     if (!onCursorLineChange) return;
@@ -132,13 +176,24 @@ export function CodeEditor({
     }
   };
 
+  const handleWheelZoom = (e) => {
+    if (onChangeZoom && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      onChangeZoom(clampCodeZoom(safeZoom + (e.deltaY < 0 ? 0.1 : -0.1)));
+    }
+  };
+
   if (withGutter) {
     const scrollTop = taRef.current ? taRef.current.scrollTop : 0;
-    const hlTop = 10 + ((activeLine || 1) - 1) * 22;
-    const bandTop = bandStart ? 10 + (bandStart - 1) * 22 : 0;
-    const bandHeight = bandStart ? (bandEnd - bandStart + 1) * 22 : 0;
+    const hlTop = 10 + ((activeLine || 1) - 1) * lineHeightPx;
+    const bandTop = bandStart ? 10 + (bandStart - 1) * lineHeightPx : 0;
+    const bandHeight = bandStart ? (bandEnd - bandStart + 1) * lineHeightPx : 0;
     return (
-      <div className="ed" style={{ minHeight }}>
+      <div
+        className="ed"
+        style={{ minHeight, fontSize: `${fontSizePx}px`, lineHeight: `${lineHeightPx}px` }}
+        onWheel={handleWheelZoom}
+      >
         <div className="gut" ref={gutRef}>
           {lines.map((_, i) => {
             const ln = i + 1;
@@ -148,6 +203,7 @@ export function CodeEditor({
             return (
               <div
                 key={ln}
+                style={{ height: `${lineHeightPx}px` }}
                 className={`${hasBp ? 'bp ' : ''}${inExecBand ? 'exec-ln' : isCurLine ? 'cur-ln' : ''}`}
                 onClick={() => onToggleBreakpoint && onToggleBreakpoint(ln)}
               >
@@ -173,6 +229,7 @@ export function CodeEditor({
               className="hl"
               style={{
                 top: `${hlTop}px`,
+                height: `${lineHeightPx}px`,
                 transform: `translateY(${-scrollTop}px)`,
               }}
             />
@@ -200,7 +257,11 @@ export function CodeEditor({
   }
 
   return (
-    <div className="hlw-box" style={{ minHeight }}>
+    <div
+      className="hlw-box"
+      style={{ minHeight, fontSize: `${fontSizePx}px`, lineHeight: `${lineHeightPx}px` }}
+      onWheel={handleWheelZoom}
+    >
       <pre className="hlp" aria-hidden="true">
         <div ref={preRef} dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
       </pre>

@@ -13,10 +13,13 @@ import {
   stub,
 } from '../../engines/aiEngine.js';
 import { hl } from '../../utils/highlight.js';
-import { CodeEditor } from '../CodeEditor.jsx';
+import { CodeEditor, CodeZoomControls } from '../CodeEditor.jsx';
 import { AlertIcon, CheckIcon, CloseIcon, PlayIcon, ShuffleIcon, StepBackIcon, StepForwardIcon } from '../Icons.jsx';
 
-export function CodingPractice({ aiConfig, hasKey, onNeedKey }) {
+export function CodingPractice({ aiConfig, hasKey, onNeedKey, codeZoom: controlledCodeZoom, onChangeCodeZoom: onControlledCodeZoom }) {
+  const [localCodeZoom, setLocalCodeZoom] = useState(1);
+  const codeZoom = controlledCodeZoom ?? localCodeZoom;
+  const setCodeZoom = onControlledCodeZoom ?? setLocalCodeZoom;
   const [langChoice, setLangChoice] = useState('Python');
   const [customLang, setCustomLang] = useState('');
   const [topic, setTopic] = useState('Mixed');
@@ -268,6 +271,8 @@ export function CodingPractice({ aiConfig, hasKey, onNeedKey }) {
               <span className={`diff-badge ${String(currentQ.diff || 'Medium').toLowerCase()}`}>
                 {currentQ.diff || 'Medium'}
               </span>
+              <span className="sp" />
+              <CodeZoomControls zoom={codeZoom} onChangeZoom={setCodeZoom} />
             </div>
             <p style={{ fontSize: 15 }}>
               <b>{currentQ.q}</b>
@@ -286,6 +291,8 @@ export function CodingPractice({ aiConfig, hasKey, onNeedKey }) {
               }
               language={effectiveLang.toLowerCase()}
               minHeight={170}
+              zoom={codeZoom}
+              onChangeZoom={setCodeZoom}
             />
 
             <div className="lrow" style={{ margin: '8px 0' }}>

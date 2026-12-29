@@ -3,7 +3,7 @@ import { FE_PRESETS, FE_STARTER_CODE } from '../../data/samples.js';
 import { compileJsxToJs } from '../../engines/frontendPipeline.js';
 import { explainCodeLive } from '../../engines/liveExplainer.js';
 import { detectCodeTarget } from '../../utils/crossLabDetector.js';
-import { CodeEditor } from '../CodeEditor.jsx';
+import { CodeEditor, CodeZoomControls } from '../CodeEditor.jsx';
 import { CrossLabBanner } from '../CrossLabBanner.jsx';
 import {
   AlertIcon,
@@ -281,7 +281,12 @@ export function FrontendLab({
   explainLang = 'en',
   onCrossNavigate,
   autoRunTick,
+  codeZoom: controlledCodeZoom,
+  onChangeCodeZoom: onControlledCodeZoom,
 }) {
+  const [localCodeZoom, setLocalCodeZoom] = useState(1);
+  const codeZoom = controlledCodeZoom ?? localCodeZoom;
+  const setCodeZoom = onControlledCodeZoom ?? setLocalCodeZoom;
   const { mode = 'connected', tab = 'jsx', code } = feState;
   const [viewport, setViewport] = useState('desktop');
   const [drawerTab, setDrawerTab] = useState('pipeline');
@@ -721,6 +726,7 @@ export function FrontendLab({
               <span className="note" style={{ marginTop: 0 }}>
                 4 files connected · {activeText.split('\n').length} lines
               </span>
+              <CodeZoomControls zoom={codeZoom} onChangeZoom={setCodeZoom} />
             </div>
             <div style={{ flex: 1, padding: 8, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
               <CodeEditor
@@ -732,6 +738,8 @@ export function FrontendLab({
                 activeLine={cursorLine}
                 minHeight={360}
                 onCtrlEnter={() => runPreview('connected', code)}
+                zoom={codeZoom}
+                onChangeZoom={setCodeZoom}
               />
             </div>
             <LiveExplainStrip liveInfo={liveInfo} />
