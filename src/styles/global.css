@@ -460,14 +460,14 @@ input[type="range"] {
 }
 
 .gut .cur-ln {
-  color: #ffcc00;
+  color: var(--tx);
   font-weight: 700;
 }
 
 .gut .exec-ln {
-  color: var(--ac);
+  color: #ffcc00;
   font-weight: 700;
-  background: color-mix(in srgb, var(--ac) 16%, transparent);
+  background: rgba(255, 204, 0, 0.15);
 }
 
 .code-zoom-seg {
@@ -514,16 +514,16 @@ input[type="range"] {
   right: 0;
   height: 22px;
   background: var(--hb);
-  border-left: 3px solid #ffcc00;
+  border-left: 2px solid var(--hb-line);
   pointer-events: none;
   transition: top 0.2s ease, transform 0.05s linear;
   z-index: 0;
 }
 
 .hl.hl-band {
-  background: color-mix(in srgb, var(--ac) 20%, transparent);
-  border-left: 3px solid var(--ac);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 28%, transparent);
+  background: rgba(255, 204, 0, 0.16);
+  border-left: 3px solid #ffcc00;
+  box-shadow: inset 0 0 0 1px rgba(255, 204, 0, 0.34);
   transition: top 0.2s ease, height 0.2s ease, transform 0.05s linear;
 }
 

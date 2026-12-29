@@ -117,7 +117,7 @@
 }
 
 .cl.on {
-  background: var(--hb);
+  background: rgba(255, 204, 0, 0.16);
   border-left: 3px solid #ffcc00;
   animation: flash 1.2s;
 }

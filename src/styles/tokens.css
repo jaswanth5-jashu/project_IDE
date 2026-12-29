@@ -22,7 +22,8 @@
   --cm: #6a9955;
   --ty: #4ec9b0;
   --vr: #9cdcfe;
-  --hb: rgba(38, 79, 120, 0.6);
+  --hb: rgba(255, 255, 255, 0.06);
+  --hb-line: rgba(255, 255, 255, 0.22);
   color-scheme: dark;
 }
 
@@ -47,7 +48,8 @@
   --cm: #008000;
   --ty: #267f99;
   --vr: #001080;
-  --hb: rgba(173, 214, 255, 0.6);
+  --hb: rgba(0, 0, 0, 0.045);
+  --hb-line: rgba(0, 0, 0, 0.18);
   color-scheme: light;
 }
 

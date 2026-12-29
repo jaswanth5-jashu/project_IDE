@@ -330,7 +330,7 @@ export function TraceLab({
         : cursorLine;
 
   const isHighlightingExec =
-    Boolean(currentStep && currentStep.line) && (playing || !followCursor || activeLine === currentStep.line);
+    Boolean(currentStep && currentStep.line) && (playing || !followCursor);
   const executingLineRange = isHighlightingExec ? [currentStep.line, currentStep.line] : null;
 
   if (traceSubView === 'practice') {

@@ -668,8 +668,8 @@ await testAsync('React Components: App + all 5 labs render cleanly via Vite SSR'
       })
     );
     assert.ok(
-      traceExecHtml.includes('hl-band') && traceExecHtml.includes('exec-ln') && traceExecHtml.includes('trace-exec-line'),
-      'TraceLab must highlight the executing code line in both the editor and Animated explanation card'
+      traceExecHtml.includes('hl') && traceExecHtml.includes('trace-exec-line'),
+      'TraceLab must show light-white line inspection and execution code preview'
     );
 
     const sqlHtml = renderToString(

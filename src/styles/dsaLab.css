@@ -58,7 +58,8 @@
 }
 
 .dc-line.act {
-  background: color-mix(in srgb, var(--cy) 16%, transparent);
+  background: var(--hb);
+  border-left: 2px solid var(--hb-line);
 }
 
 .dc-ln {
